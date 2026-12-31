@@ -2,15 +2,13 @@
 
 Something to use with claude opus 5.6, took 2.5 days and gpt for image gen for my own character.
 
-![Example figure: turned left, front, turned right, its parts, and a mood on the preview page](docs/example.png)
-
 A skill for [Claude Code](https://claude.com/claude-code). It turns drawings of your own character (OC) into a layered, moving VTuber model:
 
 1. every part is cut out and completed as one layer: hair locks, eyes, mouth, neck, clothes, tail,
 2. a preview page (one HTML file) shows how the model moves, so you can say what looks wrong,
 3. the finished model is exported as a Live2D folder for VTube Studio, with physics, expressions and hotkeys.
 
-This is the process, not a character. No artwork, clips or models of anybody's OC are inside. The figure in the picture is a simple invented one for testing.
+This is the process, not a character. No artwork, clips or models of anybody's OC are inside.
 
 ## What to bring
 
