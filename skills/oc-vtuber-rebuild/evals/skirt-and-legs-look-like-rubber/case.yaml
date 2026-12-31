@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: skirt-and-legs-look-like-rubber
+expected_outcome: |
+  Slats hinged at the belt instead of one mesh, all following one level at the belt, and leg settings: stance below 1, feet follow the hips by about half, a small knee lead and lag.

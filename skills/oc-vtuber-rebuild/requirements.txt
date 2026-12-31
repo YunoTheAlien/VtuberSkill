@@ -1,0 +1,17 @@
+# Python 3.10 or newer. Tested with Python 3.13 and the versions named behind each line.
+numpy>=1.24            # 2.5.2
+scipy>=1.10            # 1.18.1
+opencv-python>=4.8     # 5.1.0
+scikit-image>=0.21     # 0.26.0
+Pillow>=10             # 12.3.0
+torch>=2.1             # 2.11.0; the CPU version is enough
+
+# Opens the preview page in an installed Edge or Chrome and checks it. No browser download needed.
+playwright>=1.40       # 1.62.0
+
+# Optional: shows a piece of your own clip inside the preview page (or have ffmpeg installed)
+# imageio-ffmpeg
+
+# Optional: sharper lines with a Real-ESRGAN x4 model that you downloaded yourself
+# spandrel
+# safetensors

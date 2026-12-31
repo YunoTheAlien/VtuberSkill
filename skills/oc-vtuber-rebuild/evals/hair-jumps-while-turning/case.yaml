@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: hair-jumps-while-turning
+expected_outcome: |
+  Names the cause: the front artwork is swapped for artwork cut from the side drawing, and strands fade out without a successor. The fix keeps one finished paint per lock through the whole turn, takes only places and both edges from the side drawing (sides in the marks file), hides far locks behind face, neck or the near lock, and checks with oc.py turn.

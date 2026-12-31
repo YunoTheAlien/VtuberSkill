@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# private files
+.env
+*.key
+.claude/settings.local.json
+
+# own characters, clips, camera numbers and finished models stay out of this repository
+/work/
+/Live2D/
+/inbox/
+tracking.json
+*.moc3
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.safetensors
+*.pth

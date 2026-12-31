@@ -1,0 +1,17 @@
+{
+ "_about": "Expressions for VTube Studio. values: parameter without 'Param' -> number (added to what tracking gives) or [number, Add | Multiply | Overwrite]. needs: only for models with this parameter. key: hotkey. L is the character's left. A character changes or adds moods by name in \"moods\" of its oc.json, null removes one.",
+ "moods": [
+  {"name": "Eyes small", "key": "F2", "values": {"EyeLOpen": [0.55, "Multiply"], "EyeROpen": [0.55, "Multiply"], "BrowLY": -0.35, "BrowRY": -0.35}},
+  {"name": "Blush", "key": "F3", "needs": "Cheek", "values": {"Cheek": 1, "MouthForm": 0.25, "EyeLOpen": [0.9, "Multiply"], "EyeROpen": [0.9, "Multiply"]}},
+  {"name": "Dislike", "key": "F4", "values": {"BrowLAngle": -0.9, "BrowRAngle": -0.9, "BrowLY": -0.6, "BrowRY": -0.6, "EyeLOpen": [0.72, "Multiply"], "EyeROpen": [0.72, "Multiply"], "MouthForm": -0.9}},
+  {"name": "Eye glow", "key": "F5", "needs": "EyeGlow", "values": {"EyeGlow": 1}},
+  {"name": "Tongue out", "key": "F12", "needs": "TongueOut", "values": {"TongueOut": 1, "MouthOpenY": 0.32, "MouthForm": 0.4, "EyeLOpen": [0, "Multiply"], "EyeLSmile": 0.6}},
+  {"name": "Pout", "key": "F6", "values": {"MouthForm": -2, "Pout": 1, "BrowLAngle": -0.35, "BrowRAngle": -0.35, "BrowLY": -0.25, "BrowRY": -0.25}},
+  {"name": "Raised brow", "key": "F7", "values": {"BrowRY": 1, "BrowRAngle": 0.35, "BrowLY": -0.35, "BrowLAngle": -0.35, "EyeLOpen": [0.85, "Multiply"], "MouthForm": 0.3}},
+  {"name": "Happy", "key": "F8", "values": {"EyeLOpen": [0, "Multiply"], "EyeROpen": [0, "Multiply"], "EyeLSmile": 1, "EyeRSmile": 1, "MouthForm": 1, "BrowLY": 0.35, "BrowRY": 0.35}},
+  {"name": "Worried", "key": "F9", "values": {"BrowLAngle": 1, "BrowRAngle": 1, "BrowLY": 0.2, "BrowRY": 0.2, "EyeLOpen": [0.85, "Multiply"], "EyeROpen": [0.85, "Multiply"], "MouthForm": -0.8}},
+  {"name": "Surprised", "key": "F10", "values": {"EyeLOpen": 0.4, "EyeROpen": 0.4, "BrowLY": 0.9, "BrowRY": 0.9, "MouthO": 0.6, "MouthOpenY": 0.25}},
+  {"name": "Wink", "key": "F11", "values": {"EyeLOpen": [0, "Multiply"], "EyeLSmile": 1, "MouthForm": 0.6, "BrowRY": 0.3}},
+  {"name": "Secret smile", "key": "", "needs": "Secret", "values": {"Secret": 1}}
+ ]
+}

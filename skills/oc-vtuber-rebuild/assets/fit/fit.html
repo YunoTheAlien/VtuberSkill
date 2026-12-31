@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Camera fit</title>
+<style>
+:root{color-scheme:dark;--ink:#e9ece2;--dim:#a4aa98;--bg:#1b1d19;--panel:#23261f;--line:#373b31;--hit:%ACCENT%;font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}main{max-width:860px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:24px;margin:0 0 6px}h2{font-size:17px;margin:34px 0 8px}p{margin:0 0 10px;max-width:68ch}.dim{color:var(--dim)}ol{margin:0 0 14px;padding-left:22px}
+button{font:inherit;color:var(--bg);background:var(--hit);border:0;border-radius:6px;padding:8px 16px;cursor:pointer}button.soft{background:none;color:var(--ink);border:1px solid var(--line)}button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}input{font:inherit;width:84px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#say{min-height:1.5em;margin-top:12px}#say.bad{color:#ffb4a2}
+#now{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px;margin:22px 0 14px;min-height:150px}#now b{display:block;font-size:26px;line-height:1.25;font-weight:600}#time{height:8px;border-radius:4px;background:var(--line);margin-top:18px;overflow:hidden}#time i{display:block;height:100%;width:0;background:var(--dim)}#time.on i{background:var(--hit)}
+#steps{list-style:none;padding:0;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}#steps button{padding:5px 11px;font-size:14px}#steps .done{border-color:var(--hit)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--line)}th{font-weight:500;color:var(--dim);font-size:14px}.wide{overflow-x:auto}
+.live{display:grid;grid-template-columns:130px 1fr 52px;gap:6px 12px;align-items:center;font-size:14px}.live div{height:10px;background:var(--panel);border:1px solid var(--line);border-radius:5px;overflow:hidden}.live i{display:block;height:100%;width:0;background:var(--hit)}
+h3{font-size:15px;margin:22px 0 6px}textarea{font:inherit;width:100%;min-height:76px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 10px;resize:vertical}textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#tune{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;max-width:620px}#tune span{color:var(--dim);font-size:14px;display:block}#tune div:nth-child(even){display:flex;gap:6px;align-items:center}#tune button{width:36px;height:36px;padding:0;font-size:18px}#tune output{width:30px;text-align:center;font-variant-numeric:tabular-nums}
+#found{list-style:none;padding:0;margin:14px 0}#found li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 12px;padding:9px 0;border-bottom:1px solid var(--line)}#found li>b{font-weight:600;color:var(--dim)}#found li.no>b{color:#ffb4a2}#found small{display:block;font-size:14px;color:var(--dim)}
+</style></head><body><main>
+<h1>Camera fit</h1>
+<p>Every camera reads a face differently: an open eye may count as .3 on one and .6 on another. This page measures the face in front of the camera in about a minute and a half, works out the settings for the model, and then looks at what the model makes of them.</p>
+<p class="dim">The page talks only to VTube Studio on this computer and reads numbers, no pictures. Nothing is sent anywhere and nothing in VTube Studio is changed.</p>
+<h2>Connect</h2>
+<ol><li>VTube Studio is running, the camera is on, the model follows the face.</li><li>Sit as when streaming, with the usual light. Wear glasses if they are worn then.</li><li>Press Connect, then allow "Camera fit" in the small window that VTube Studio shows.</li></ol>
+<div class="row"><button id="go">Connect</button><label>Port <input id="port" type="number" value="8001"></label></div>
+<p id="say" class="dim" role="status">Not connected.</p>
+<h2>1. Measure</h2>
+<div id="now"><b id="do">Ten short poses follow.</b><span id="more" class="dim">A high tone starts each one, a low tone ends it. Hold the pose in between, also with closed eyes.</span><div id="time"><i></i></div></div>
+<div class="row"><button id="run" disabled>Start</button><span class="dim">One pose went wrong? Press its name below to do it again.</span></div>
+<ol id="steps"></ol>
+<div class="row"><label for="old" class="dim">Or go on with an earlier file:</label><input id="old" type="file" accept=".json" style="width:auto"></div>
+<section id="out" hidden>
+<h2>2. Adjust by eye</h2>
+<p>Move and talk, and change what does not feel right. The bars below follow at once, the model itself after part 3. 0 is what was measured.</p>
+<div id="tune"></div>
+<h3>What arrives at the model with these numbers</h3>
+<p class="dim">Open eyes should stay full, closed eyes empty, and speech should wander between.</p>
+<div class="live" id="live"></div>
+<h2>3. Use the numbers</h2>
+<div id="warn"></div>
+<label for="words">What still looks wrong? In plain words, Claude reads it with the numbers.</label>
+<textarea id="words" maxlength="1500" placeholder="The left eye opens later than the right one. The mouth looks too wide when I laugh."></textarea>
+<div class="row" style="margin:12px 0 14px"><button id="save">Save tracking.json</button><span class="dim">Give this file to Claude. It goes into the finished model folder and into every later export.</span></div>
+<details><summary>Or type the numbers in by hand</summary><p style="margin-top:10px">Open the settings of the model in VTube Studio, find each line by its name, and type the numbers in. Switch both clamps on where the last column says so.</p>
+<div class="wide"><table><thead><tr><th>Line in VTube Studio</th><th>IN from</th><th>IN to</th><th>OUT from</th><th>OUT to</th><th>Smoothing</th><th>Clamp</th></tr></thead><tbody id="rows"></tbody></table></div></details>
+</section>
+<section id="test" hidden>
+<h2>4. Check the model</h2>
+<p>This reads what the loaded model did during the poses, line by line. After new numbers are in the model, load it again in VTube Studio and press the button: six poses, about forty seconds.</p>
+<div class="row"><button id="again" class="soft">Check the model again</button><span id="when" class="dim"></span></div>
+<ul id="found"></ul>
+</section>
+</main>
+<script>
+const MAP=%MAP%,ROWS=Object.keys(MAP),CLAMP=%CLAMP%,Q=new URLSearchParams(location.search),FAST=+Q.get('fast')||1,$=i=>document.getElementById(i);
+const STEPS=[['open','Rest','Look at the screen, face relaxed','Eyes open as usual, mouth closed.',4],['closed','Eyes closed','Close both eyes','Gently, until the low tone.',3],['smile','Smile','Smile with closed lips','As wide as in a good moment on stream.',3],['aah','Mouth open','Open the mouth wide','As for a long A.',3],['talk','Talk','Count aloud from one to ten','In the usual speaking voice.',5],['turn','Turn','Turn the head slowly left, then right','As far as the screen stays in view.',6],['nod','Nod','Look slowly up, then down','As far as the screen stays in view.',5],['tilt','Tilt','Tilt the head to one shoulder, then to the other','As far as it is comfortable.',5],['gaze','Gaze','Look left, right, up and down','Only the eyes move, the head stays.',6],['brows','Brows','Raise the eyebrows, then frown','Both as strongly as on stream.',5]],TEST=['open','closed','smile','aah','talk','turn'];
+const D={},M={},LIM={},ADJ={};let rec=null,ws=null,id=0,wait={},last=null,cur='idle',busy=false,fit=null,model='',report=null;
+const say=(t,bad)=>{$('say').textContent=t;$('say').className=bad?'bad':'dim'};
+const ask=(type,data)=>new Promise((ok,no)=>{const k=cur+':'+(++id);wait[k]=[ok,no];ws.send(JSON.stringify({apiName:'VTubeStudioPublicAPI',apiVersion:'1.0',requestID:k,messageType:type,...(data?{data}:{})}))});
+const ME={pluginName:'Camera fit',pluginDeveloper:'Local page'},sleep=t=>new Promise(r=>setTimeout(r,t));
+async function connect(){
+  $('go').disabled=true;say('Connecting ...');
+  try{
+    ws=new WebSocket('ws://localhost:'+(+$('port').value||8001));
+    await new Promise((ok,no)=>{ws.onopen=ok;ws.onerror=()=>no(new Error('VTube Studio does not answer on this port. Is it running, and is "Start API" switched on in its settings?'))});
+    ws.onmessage=e=>{const m=JSON.parse(e.data),w=wait[m.requestID];if(!w)return;delete wait[m.requestID];m.messageType==='APIError'?w[1](new Error(m.data.message)):w[0](m.data)};
+    ws.onclose=()=>{say('Connection closed. Press Connect again.',1);$('go').disabled=false;$('run').disabled=$('again').disabled=true;for(const k in wait)wait[k][1](new Error('Connection closed.'));wait={};ws=null};
+    say('Waiting for the permission in VTube Studio ...');
+    const t=await ask('AuthenticationTokenRequest',ME),a=await ask('AuthenticationRequest',{...ME,authenticationToken:t.authenticationToken});
+    if(!a.authenticated)throw new Error(a.reason);
+    $('run').disabled=$('again').disabled=false;$('test').hidden=false;list();poll();
+  }catch(e){const w=ws;ws=null;if(w){w.onclose=null;w.close()}say(e.message,1);$('go').disabled=false}
+}
+async function poll(){
+  while(ws){
+    try{const now=cur,[r,m]=await Promise.all([ask('InputParameterListRequest'),ask('Live2DParameterListRequest').catch(()=>null)]),v={},o={};for(const p of[...r.defaultParameters,...r.customParameters])v[p.name]=p.value;last=v;model=r.modelName;
+      if(m&&m.modelLoaded)for(const p of m.parameters){o[p.name]=p.value;LIM[p.name]=[p.min,p.max]}
+      if(now===cur&&rec)rec.push({t:performance.now(),i:v,p:o});else if(!busy)say('Connected'+(r.modelLoaded?', model: '+r.modelName:', no model loaded')+'.');live()}
+    catch(e){if(ws)say(e.message,1)}
+    await sleep(33/FAST)}
+}
+let au;const tone=f=>{try{au=au||new AudioContext();const o=au.createOscillator(),g=au.createGain();o.frequency.value=f;g.gain.setValueAtTime(.12,au.currentTime);g.gain.exponentialRampToValueAtTime(.001,au.currentTime+.35);o.connect(g).connect(au.destination);o.start();o.stop(au.currentTime+.36)}catch(e){}};
+const bar=(s,on)=>new Promise(r=>{const t0=performance.now(),b=$('time');b.className=on?'on':'';const f=()=>{const u=Math.min((performance.now()-t0)/(s*1000/FAST),1);b.firstElementChild.style.width=(on?u:1-u)*100+'%';u<1?setTimeout(f,16):r()};f()});
+async function step(s,only){
+  $('do').textContent=s[2];$('more').textContent=s[3];cur='ready';await bar(2.5,0);
+  rec=[];cur=s[0];tone(880);await bar(s[4],1);cur='ready';tone(440);
+  const l=rec;rec=null;if(l.length<8)throw new Error('Too few numbers arrived for "'+s[1]+'". Is the camera on?');
+  M[s[0]]=l.slice(Math.floor(l.length*.2));if(!only)D[s[0]]=M[s[0]].map(q=>q.i);list()
+}
+async function run(l,only){
+  if(busy||!ws)return;busy=true;$('run').disabled=$('again').disabled=true;
+  try{for(const s of l)await step(s,only);$('do').textContent='Done.';$('more').textContent='The result is below.';if(!only&&STEPS.every(s=>D[s[0]])){fit=solve(D);show()}if(TEST.every(s=>M[s]))tell()}
+  catch(e){$('do').textContent='Stopped.';$('more').textContent=e.message}
+  cur='idle';rec=null;busy=false;$('run').disabled=$('again').disabled=!ws;$('time').firstElementChild.style.width=0;list()
+}
+function list(){$('steps').replaceChildren(...STEPS.map(s=>{const l=document.createElement('li'),b=document.createElement('button');b.textContent=s[1];b.className='soft'+(D[s[0]]?' done':'');b.disabled=busy||!ws||!D.open;b.onclick=()=>run([s]);l.append(b);return l}))}
+// ---- numbers: share p of all values of a pose lies below q
+function solve(D){
+  const q=(s,n,p)=>{const a=D[s].map(v=>v[n]).filter(v=>v!=null).sort((x,y)=>x-y);return a.length?a[Math.round((a.length-1)*p)]:null},R={},W=[],r=v=>Math.round(v*1000)/1000,put=(n,a,b,c,d,s)=>{if(ROWS.includes(n))R[n]=[r(a),r(b),c,d,Math.round(s)]};
+  for(const[s,n]of[['left','EyeOpenLeft'],['right','EyeOpenRight']]){
+    const o=q('open',n,.5),c=q('closed',n,.5),w=o-c;
+    if(!(w>.04)){W.push('The camera can hardly tell the '+s+' eye open from closed. More light on the face from the front helps, or the camera a little lower; then measure again. The usual numbers stay for this eye.');continue}
+    const lo=Math.min(q('closed',n,.8),c+.3*w)+.05*w,hi=Math.max(q('open',n,.2),o-.35*w)-.05*w,noise=(q('open',n,.9)-q('open',n,.1))/(hi-lo);     // held open and held shut although the reading trembles
+    put('Eye open '+s,lo,hi,0,1,noise<.15?15:noise<.4?25:40)}
+  const m=q('open','MouthSmile',.5),s=q('smile','MouthSmile',.5),d=s-m;
+  if(d>.06){put('Mouth smile',m-d,s,-1,1,15);for(const e of['left','right'])put('Eye smile '+e,m+.4*d,s,0,1,20);put('Blush when smiling',m+.5*d,s,0,.6,45)}
+  else W.push('The smile reads hardly different from the resting face. The usual numbers stay for it.');
+  const z=Math.max(q('open','MouthOpen',.95),q('smile','MouthOpen',.8))+.02,a=q('aah','MouthOpen',.5),t=q('talk','MouthOpen',.9);
+  if(a-z>.08)put('Mouth open',z,Math.min(a,Math.max(z+(t-z)/.7,z+.1)),0,1,15);                       // loud syllables reach about .7 of the opening, a long A all of it
+  else W.push('The open mouth reads hardly different from the closed one. The usual numbers stay for it.');
+  const reach=(s,n,c)=>Math.min(q(s,n,.96)-c,c-q(s,n,.04)),x=q('open','FaceAngleX',.5),y=q('open','FaceAngleY',.5),v=q('open','FaceAngleZ',.5);
+  const X=reach('turn','FaceAngleX',x),Y=reach('nod','FaceAngleY',y);
+  if(X<8)W.push('The head turn was small or went only one way.');if(Y<5)W.push('The nod was small or went only one way.');
+  const Z=reach('tilt','FaceAngleZ',v);if(Z<6)W.push('The head tilt was small or went only one way.');
+  const C=Z<6?30:Math.min(Math.max(Z,12),30),A=X<8?30:Math.min(Math.max(X,15),30),B=Y<5?20:Math.min(Math.max(Y,10),20);
+  put('Head turn',x-A,x+A,-30,30,15);put('Body turn',x-A,x+A,-10,10,20);put('Head nod',y-B,y+B,-30,30,15);put('Body stretch',y-30,y+30,-10,10,20);put('Head tilt',v-C,v+C,-30,30,30);put('Body lean',v-30,v+30,-10,10,20);
+  let dull=false;for(const[e,n]of[['left','BrowLeftY'],['right','BrowRightY']]){const b=q('open',n,.5);if(b==null)continue;
+    const m=Math.max(q('brows',n,.95)-b,b-q('brows',n,.05)),ok=m>Math.max(.06,2*(q('open',n,.9)-q('open',n,.1))),w=ok?Math.min(Math.max(m,.1),.5):.5;dull=dull||!ok;put('Brow height '+e,b-w,b+w,-1,1,10)}
+  if(dull)W.push('The camera hardly reads the eyebrows. Hair over the forehead or little light may be the reason. The usual numbers stay for them.');
+  const g=q('open','EyeRightX',.5),h=q('open','EyeRightY',.5),far=(n,c)=>{const r=1.15*reach('gaze',n,c);return r>.1?Math.min(Math.max(r,.25),1):1};
+  if(g!=null){const r=far('EyeRightX',g);put('Gaze left/right',g-r,g+r,1,-1,15)}if(h!=null){const r=far('EyeRightY',h);put('Gaze up/down',h-r,h+r,-1,1,15)}
+  const raw={};for(const k in D){raw[k]={};for(const n of['EyeOpenLeft','EyeOpenRight','MouthSmile','MouthOpen','FaceAngleX','FaceAngleY','FaceAngleZ','BrowLeftY','BrowRightY','EyeRightX','EyeRightY'])raw[k][n]=[.05,.5,.95].map(p=>{const v=q(k,n,p);return v==null?null:r(v)})}
+  return{base:R,raw,notes:W}
+}
+const LIVE=[['Left eye','EyeOpenLeft','Eye open left'],['Right eye','EyeOpenRight','Eye open right'],['Smile','MouthSmile','Eye smile left'],['Mouth','MouthOpen','Mouth open'],['Turn','FaceAngleX','Head turn'],['Nod','FaceAngleY','Head nod']];
+const TUNE=[['eyes','Eyes open','+ wider, - less wide'],['shut','Eyes close','+ sooner, - later'],['talk','Mouth opens','+ further, - less far'],['lips','Lips close','+ sooner between words, - later'],['smile','Smile','+ stronger, - weaker'],['head','Head moves','+ further, - less far'],['calm','Movement','+ calmer, - quicker']];
+function tuned(R){   // the measured numbers with the steps of the person on top
+  const o={},a=k=>ADJ[k]||0,r=v=>Math.round(v*1000)/1000;for(const n in R)o[n]=[...R[n]];
+  for(const n in o){const v=o[n],w=v[1]-v[0],mid=(v[0]+v[1])/2,round=f=>{v[0]=mid-w/2*f;v[1]=mid+w/2*f};
+    if(n.startsWith('Eye open')){v[1]=Math.max(v[0]+.25*w,v[1]-.12*w*a('eyes'));v[0]=Math.min(v[1]-.2*w,v[0]+.12*w*a('shut'))}
+    if(n==='Mouth open'){v[1]=v[0]+w*.82**a('talk');v[0]=Math.min(v[1]-.2*w,Math.max(0,v[0]+.08*w*a('lips')))}
+    if(n==='Mouth smile')round(.85**a('smile'));if(n.startsWith('Eye smile'))v[1]=v[0]+w*.85**a('smile');
+    if(['Head turn','Head nod','Head tilt'].includes(n))round(.87**a('head'));
+    if(/^(Head|Body|Eye|Mouth (open|smile)|Gaze|Brow)/.test(n))v[4]=Math.min(Math.max(v[4]+8*a('calm'),0),70);
+    v[0]=r(v[0]);v[1]=r(v[1])}
+  return o
+}
+function show(){
+  fit.rows=tuned(fit.base);$('out').hidden=false;
+  $('warn').replaceChildren(...fit.notes.map(t=>{const p=document.createElement('p');p.textContent=t;p.style.color='#ffb4a2';return p}));
+  $('rows').replaceChildren(...ROWS.filter(n=>fit.rows[n]).map(n=>{const t=document.createElement('tr');for(const v of[n,...fit.rows[n],CLAMP.some(c=>n.startsWith(c))?'both on':'off']){const c=document.createElement('td');c.textContent=v;t.append(c)}return t}));
+  if(!$('tune').children.length)for(const[k,n,h]of TUNE){const d=document.createElement('div'),e=document.createElement('div'),s=document.createElement('span'),o=document.createElement('output');d.append(n,s);s.textContent=h;o.dataset.k=k;
+    const b=(c,v)=>{const q=document.createElement('button');q.className='soft';q.textContent=c;q.setAttribute('aria-label',n+' '+c);q.onclick=()=>{ADJ[k]=Math.min(Math.max((ADJ[k]||0)+v,-4),4);show()};return q};e.append(b('-',-1),o,b('+',1));$('tune').append(d,e)}
+  for(const o of $('tune').querySelectorAll('output')){const v=ADJ[o.dataset.k]||0;o.textContent=v>0?'+'+v:v}
+  if(!$('live').children.length)$('live').innerHTML=LIVE.filter(l=>fit.rows[l[2]]).map(l=>`<span>${l[0]}</span><div><i data-n="${l[2]}" data-i="${l[1]}"></i></div><span></span>`).join('')
+}
+// ---- what the loaded model did in the poses
+function judge(){
+  const L=[],of=(s,n,p=.5)=>{const a=M[s].map(q=>q.p[n]).filter(v=>v!=null).sort((x,y)=>x-y);return a.length?a[Math.round((a.length-1)*p)]:null},pc=v=>Math.round(v*100)+'%',has=n=>of('open',n)!=null;
+  const say=(line,ok,text,fix)=>L.push({line,ok,text,fix:ok?'':fix||''}),IN='Put the numbers of part 3 into the model.',st=n=>'Part 2: '+n+'.';
+  if(!M.open.some(q=>Object.keys(q.p).length))return[{line:'Model',ok:false,text:'No model was loaded during the poses.',fix:'Load the model in VTube Studio, then check again.'}];
+  if(fit){                                                       // does the model answer as the numbers of this page say?
+    const off=[];for(const[n,l]of[['Eye open left',['open','closed']],['Eye open right',['open','closed']],['Mouth open',['open','aah']],['Mouth smile',['open','smile']],['Head turn',['open']]]){
+      const v=fit.rows[n],[p,i]=MAP[n];if(!v||!has(p))continue;const w=LIM[p][1]-LIM[p][0];
+      if(l.some(s=>{const a=M[s].map(q=>q.i[i]).sort((x,y)=>x-y)[M[s].length>>1],e=v[2]+(v[3]-v[2])*Math.min(Math.max((a-v[0])/(v[1]-v[0]),0),1);return Math.abs(e-of(s,p))>.12*w}))off.push(n)}
+    say('Numbers of this page',!off.length,off.length?'Not in the model yet, or changed since: '+off.join(', ')+'.':'They are in the model.','Save the file, have Claude write it into the model folder, load the model again.')}
+  for(const[s,n]of[['Left','ParamEyeLOpen'],['Right','ParamEyeROpen']]){
+    if(!has(n)){say(s+' eye',false,'The model has no control named '+n+'.','The model file needs this control: tell Claude.');continue}
+    const o=of('open',n)/LIM[n][1],c=of('closed',n)/LIM[n][1],w=(of('open',n,.9)-of('open',n,.1))/LIM[n][1];
+    say(s+' eye open',o>.88,'At rest the eye is '+pc(o)+' open.',IN+' If they are in: '+st('Eyes open +'));say(s+' eye closed',c<.1,c<.1?'It closes.':'With closed eyes '+pc(c)+' stay open.',IN+' If they are in: '+st('Eyes close +'));
+    if(o>.6&&w>.25)say(s+' eye calm',false,'The open eye flutters by '+pc(w)+'.','More light on the face, or '+st('Movement +'))}
+  const m='ParamMouthOpenY';
+  if(has(m)){const k=LIM[m][1],z=of('open',m)/k,a=of('aah',m)/k,t=M.talk.map(q=>q.p[m]/k),on=t.filter(v=>v>.05),mid=on.filter(v=>v>.12&&v<.85).length/Math.max(on.length,1),top=of('talk',m,.9)/k;
+    say('Mouth closed',z<.07,z<.07?'Closed at rest.':'At rest it stays '+pc(z)+' open.',IN+' If they are in: '+st('Lips close +'));say('Mouth open',a>.8,'A long A opens it to '+pc(a)+'.',IN+' If they are in: '+st('Mouth opens +'));
+    say('Mouth while talking',top>.3&&mid>.35,top<=.3?'Speech opens it only to '+pc(top)+'.':mid<=.35?'It jumps between closed and open.':'It wanders between closed and open, up to '+pc(top)+'.',top<=.3?st('Mouth opens +'):st('Movement +')+' If that does not help: '+st('Mouth opens -'))}
+  else say('Mouth',false,'The model has no control named '+m+'.','The model file needs this control: tell Claude.');
+  const f='ParamMouthForm';if(has(f)){const r=of('open',f),s=of('smile',f),k=LIM[f][1];say('Smile',Math.abs(r)<.35*k&&s>.7*k,'Resting face '+pc(r/k)+', smile '+pc(s/k)+'.',IN+' If they are in: '+st('Smile +'))}
+  const ax='ParamAngleX';
+  if(has(ax)){
+    const r=[ax,'ParamAngleY','ParamAngleZ'].map(n=>has(n)?of('open',n):0),k=LIM[ax][1],lo=of('turn',ax,.03),hi=of('turn',ax,.97),q=M.turn,x=q.map(v=>v.i.FaceAngleX),y=q.map(v=>v.p[ax]);
+    say('Head straight',r.every(v=>Math.abs(v)<.14*k),'At rest: turn '+r[0].toFixed(1)+', nod '+r[1].toFixed(1)+', tilt '+r[2].toFixed(1)+' of '+k+'.',IN+' If they are in: sit as when streaming and measure Rest again, or press Calibrate in the camera settings of VTube Studio.');
+    say('Head turn',Math.min(hi,-lo)>.62*k,'It reaches '+lo.toFixed(0)+' and '+hi.toFixed(0)+' of '+k+'.',IN+' If they are in: '+st('Head moves +'));
+    const cor=(a,b)=>{const n=a.length,p=a.reduce((s,v)=>s+v,0)/n,u=b.reduce((s,v)=>s+v,0)/n;let c=0,d=0,e=0;for(let i=0;i<n;i++){c+=(a[i]-p)*(b[i]-u);d+=(a[i]-p)**2;e+=(b[i]-u)**2}return c/Math.sqrt(d*e||1)};
+    let best=0,at=0;for(let j=0;j<x.length/3;j++){const c=cor(x.slice(0,x.length-j),y.slice(j));if(Math.abs(c)>Math.abs(best)+.002){best=c;at=j}}
+    const lag=at*(q[q.length-1].t-q[0].t)/(q.length-1)*FAST/1000;
+    if(Math.abs(best)>.6){say('Direction',best>0,best>0?'The model turns with the camera.':'The model turns against the numbers of the camera.','Wanted, when the picture is mirrored on purpose. Else swap IN from and IN to of "Head turn" and "Body turn".');say('Delay',lag<.35,'The head follows after about '+lag.toFixed(2)+' s.',st('Movement -'))}
+    const hang=Object.keys(LIM).filter(n=>/Hair|Skirt/i.test(n)&&has(n));
+    if(hang.length){const go=hang.filter(n=>(of('turn',n,.95)-of('turn',n,.05))/(LIM[n][1]-LIM[n][0])>.03).length;say('Hair and skirt',go>0,go?go+' of '+hang.length+' controls swing while the head turns.':'Nothing swings while the head turns.','Switch physics on in the settings of the model in VTube Studio.')}
+  }else say('Head',false,'The model has no control named '+ax+'.','The model file needs this control: tell Claude.');
+  const g=['ParamEyeBallX','ParamEyeBallY'].filter(has);if(g.length){const v=g.map(n=>of('open',n)/LIM[n][1]);say('Gaze at rest',v.every(u=>Math.abs(u)<.3),'The eyes look '+(v.every(u=>Math.abs(u)<.3)?'straight ahead.':'to the side: '+v.map(pc).join(', ')+'.'),IN)}
+  return L
+}
+function tell(){
+  report=judge();$('test').hidden=false;$('when').textContent='Last look: '+new Date().toLocaleTimeString()+(model?', '+model:'');
+  $('found').replaceChildren(...[...report].sort((a,b)=>a.ok-b.ok).map(r=>{const l=document.createElement('li'),b=document.createElement('b'),d=document.createElement('div'),s=document.createElement('small');l.className=r.ok?'':'no';b.textContent=r.ok?'ok':'look';d.append(r.line+': '+r.text);if(r.fix){s.textContent=r.fix;d.append(s)}l.append(b,d);return l}))
+}
+function live(){if(!fit||!last)return;for(const b of $('live').querySelectorAll('i')){const[a,c]=fit.rows[b.dataset.n],u=Math.min(Math.max((last[b.dataset.i]-a)/(c-a),0),1);b.style.width=u*100+'%';b.parentElement.nextElementSibling.textContent=Math.round(u*100)+'%'}}
+$('again').disabled=true;$('go').onclick=connect;$('run').onclick=()=>run(STEPS);
+$('again').onclick=()=>run(STEPS.filter(s=>TEST.includes(s[0])),1);
+$('save').onclick=()=>{const a=document.createElement('a'),o={made:'camera fit',model,rows:fit.rows,base:fit.base,adjust:ADJ,raw:fit.raw,notes:fit.notes,check:report,words:$('words').value.trim()};a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download='tracking.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('old').onchange=async()=>{try{const o=JSON.parse(await $('old').files[0].text()),b=o.base||o.rows,R={};for(const n of ROWS)if(Array.isArray(b[n])&&b[n].length===5&&b[n].every(Number.isFinite))R[n]=[...b[n]];
+  if(!Object.keys(R).length)throw 0;for(const[k]of TUNE)ADJ[k]=o.base&&o.adjust&&Number.isInteger(o.adjust[k])?Math.min(Math.max(o.adjust[k],-4),4):0;
+  fit={base:R,raw:o.raw||{},notes:(o.notes||[]).map(String)};$('words').value=String(o.words||'').slice(0,1500);show()}catch(e){say('This file holds no numbers of this page.',1)}};
+if(Q.get('port'))$('port').value=Q.get('port');list();
+</script></body></html>

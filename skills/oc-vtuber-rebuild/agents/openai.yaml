@@ -1,0 +1,4 @@
+interface:
+  display_name: "OC VTuber Rebuild"
+  short_description: "Turn a drawn OC into a layered moving VTuber model"
+  default_prompt: "Use $oc-vtuber-rebuild to pull this character apart into complete layers, rig it, show me a preview page and export it for VTube Studio."
