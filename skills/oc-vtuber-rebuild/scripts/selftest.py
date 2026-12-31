@@ -1,10 +1,12 @@
-"""Does the whole way work on this machine, for a character that nobody has prepared? Draws a small simple figure, starts it as a new character, gives
-its parts strokes, cuts, compares, turns and builds the page. About a minute without a graphics card. Run it after changes to scripts/ too.
+"""Does the whole way work on this machine, for a character that nobody has prepared? Fills plain test shapes, starts them as a new character, gives
+the parts strokes, cuts, compares, turns and builds the page. About a minute without a graphics card. Run it after changes to scripts/ too.
+The shapes are input for the numbers below, not artwork: after a PASS everything the test wrote is removed again.
 
-python selftest.py <new empty folder> [--live2d] [--build normal|chibi|tall|round|long]
+python selftest.py <new empty folder> [--live2d] [--keep] [--build normal|chibi|tall|round|long]
+    --keep: leave the files, to look for a fault
     --live2d: also writes the model folder and opens it with the Core of an installed VTube Studio
     --build: another height and head shape; nothing in the scripts may depend on the usual one"""
-import json, os, subprocess, sys, time
+import json, os, shutil, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import cv2
@@ -144,7 +146,7 @@ def rows():
 
 
 def main():
-    a = [v for v in sys.argv[1:] if v != '--live2d']
+    a = [v for v in sys.argv[1:] if v not in ('--live2d', '--keep')]
     kind = 'normal'
     if '--build' in a:
         i = a.index('--build')
@@ -244,10 +246,19 @@ def main():
         import playwright                                           # noqa: F401
         run('open the page in a browser', page, os.path.join(d, 'work', 'model'), os.path.join(d, 'shots'), script='check_page.py', need=['PASS'])
     except ImportError:
-        print(f'left out: page in a browser (no Playwright in this Python): python check_page.py "{page}" "{os.path.join(d, "work", "model")}" "{os.path.join(d, "shots")}"')
+        how = f'python check_page.py "{page}" "{os.path.join(d, "work", "model")}" "{os.path.join(d, "shots")}"' if '--keep' in sys.argv else 'use --keep and check_page.py for it'
+        print('left out: page in a browser (no Playwright in this Python): ' + how)
     if '--live2d' in sys.argv:
         run('Live2D folder', 'live2d', f, '-o', os.path.join(d, 'Live2D', 'Test'))
-    print(f'{"FAIL: " + ", ".join(bad) if bad else "PASS"} in {time.time() - t0:.0f} s; look at rest.png and the page in {d}')
+    print(f'{"FAIL: " + ", ".join(bad) if bad else "PASS"} in {time.time() - t0:.0f} s')
+    if bad or '--keep' in sys.argv:
+        print(f'files of the test: {d}')
+    else:                                                           # the folder was empty at the start, so all of it is from this test
+        for q in os.listdir(d):
+            q = os.path.join(d, q)
+            shutil.rmtree(q, ignore_errors=True) if os.path.isdir(q) else os.remove(q)
+        if os.listdir(d):
+            print(f'left over, can be deleted: {d}')
     sys.exit(bool(bad))
 
 

@@ -30,7 +30,7 @@ Height, head size and head shape do not matter: they are read from your own pict
    a. for all projects: `~/.claude/skills/` (Windows: `C:\Users\<you>\.claude\skills\`),
    b. for one project: `.claude/skills/` inside the project.
 3. Install Python 3.10 or newer and the packages, best in an own environment: `pip install -r oc-vtuber-rebuild/requirements.txt`
-4. Test it (one to two minutes, draws and builds a small figure): `python oc-vtuber-rebuild/scripts/selftest.py <new empty folder>`
+4. Test it (one to two minutes, prints PASS or FAIL): `python oc-vtuber-rebuild/scripts/selftest.py <new empty folder>`
 
 VTube Studio is needed only to check the exported file and to wear the model.
 
@@ -64,7 +64,7 @@ Say what looks wrong in your own words, with screenshots if possible ("this lock
 | [Training videos](skills/oc-vtuber-rebuild/references/clips.md) | which clips help and what is taken from them |
 | [other references](skills/oc-vtuber-rebuild/references) | cutting, side views, face and talking, body, rig, checks, Live2D facts, safety |
 
-`scripts/` holds the tools (Python), `assets/` the preview page, the camera page, default expressions and physics, the starting numbers of the base rig, and the example figure. The starting numbers (`assets/motion/template.json`) were
+`scripts/` holds the tools (Python), `assets/` the preview page, the camera page, default expressions and physics, and the starting numbers of the base rig. The starting numbers (`assets/motion/template.json`) were
 measured once on a finished model and tell how a lid closes or lips part; they contain no picture, and your own drawing replaces the shapes.
 
 ## Good to know

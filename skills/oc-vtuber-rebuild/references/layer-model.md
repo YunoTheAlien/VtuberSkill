@@ -5,7 +5,7 @@ sometimes wrong, so they are never used as parts. They only supply paint for wha
 
 ## When it is worth it
 1. Covered skin or back hair comes into sight at a turn and the continued paint looks blurred.
-2. A graphics card with 10 GB or more is free. Otherwise ask for the artwork (`oc.py ask`) or draw it with `shape`, `plain`, `tuft`.
+2. A graphics card with 10 GB or more is free. Otherwise ask for the artwork (`oc.py ask`).
 
 ## The model that was checked
 See-through, https://github.com/shitagaki-lab/see-through, commit fc4440db7c076518e313f378e28b1504e9886a95 (Apache-2.0), weights `layerdifforg/seethroughv0.0.2_layerdiff3d` in the revision

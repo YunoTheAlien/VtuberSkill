@@ -1,6 +1,0 @@
-schema_version: "1.1"
-name: front-picture-to-page
-expected_outcome: |
-  A new folder with an oc.json whose axis, unit and marks fit the picture, parts cut into complete layers, a numbered HTML preview page that was opened and checked, and a short report that names what was invented.
-context:
-  scaffold_script: place-files.sh

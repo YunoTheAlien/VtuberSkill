@@ -40,7 +40,9 @@ These rules come from many rounds of review by a user who compares with professi
 7. **Both sides reach equally far.**
 8. **Clips are the blueprint, the drawings are the style.** Clips of good models tell how a turn, a jaw, a shade or a lock behaves; colours, eye shapes and
    the look of every part come from the character's own pictures.
-9. **Say what is invented.** Hidden hair, open mouth, closed lids and backs of things are inferred artwork; list them in the report.
+9. **Never draw art yourself.** No self-drawn characters, figures, hair, items or demo pictures, not in the model, not on a page, not in a README or repository: they look poor and drag the whole work down. Artwork comes from the user's
+   pictures or from GPT (`oc.py ask`). The tools only cut the user's art, continue its lines and colours under covered areas, and move it.
+10. **Say what is invented.** Hidden hair, open mouth, closed lids and backs of things are inferred artwork; list them in the report.
 
 ## Before starting
 
@@ -78,10 +80,9 @@ Read these three chapters as well before the first character, they hold what too
 Only a front picture: leave out `--views` and step 5; see "Only a front picture" in intake.md. The turn then ends at a three-quarter view.
 With training videos, read [references/clips.md](references/clips.md) before step 5: clips give hair motion, mouth shapes, timing and proportions.
 Covered areas that show badly at a turn: [references/layer-model.md](references/layer-model.md). After changes to the scripts and on a new machine run
-`python $K/selftest.py <empty folder>`; it takes a small unknown figure through the whole way in one to two minutes (`--build chibi`, `tall`, `round`, `long` for other proportions).
+`python $K/selftest.py <empty folder>`; it takes plain test shapes through the whole way in one to two minutes, prints PASS or FAIL and removes its files after a PASS; never show them to anybody (`--build chibi`, `tall`, `round`, `long` for other proportions).
 The rig itself (numbers, channels, formulas) is explained in [references/rig.md](references/rig.md).
-[assets/example/oc.json](assets/example/oc.json) is a small invented figure that runs as it is (copy the folder first, results are written beside the file). How to describe hair, ears, tail, hood, skirt, boots
-and face parts in rows: [references/rows.md](references/rows.md). Look there before inventing a new way to describe a part.
+How to describe hair, ears, tail, hood, skirt, boots and face parts in rows: [references/rows.md](references/rows.md). Look there before inventing a new way to describe a part.
 
 ## How to work through it
 

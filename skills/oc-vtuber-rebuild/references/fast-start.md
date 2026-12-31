@@ -80,7 +80,7 @@ Each stage ends with something that can be looked at. Go on when its test is pas
 | not symmetric | `"mirror": false`, every right part with its own numbers |
 | hat, horns, big ears | they do not count for `head`; the centre of the skull stays .2 unit above the eyes |
 
-`python $K/selftest.py <new folder> --build chibi` (also `tall`, `round`, `long`) draws a test figure of that build and takes it through the whole way. Run the one that is nearest to the character after changes to the scripts.
+`python $K/selftest.py <new folder> --build chibi` (also `tall`, `round`, `long`) takes test shapes of that build through the whole way. Run the one that is nearest to the character after changes to the scripts.
 
 ## 6. What used to cost the time
 

@@ -53,7 +53,7 @@ The first `view` enlarges the whole picture four times and keeps it in `work/enl
 Attributes are explained in `scripts/vt/config.py`, cut data in `scripts/vt/cut.py`. Rows without `cut` are left out, so a model can grow step by step: face and neck first, then hair,
 then clothes.
 
-New machine or changed scripts: `python scripts/selftest.py <empty folder>` takes a small drawn figure through the whole way in one to two minutes.
+New machine or changed scripts: `python scripts/selftest.py <empty folder>` takes plain test shapes through the whole way in one to two minutes and removes them after a PASS.
 
 Order of the build, from the skeleton to the finished model: [fast-start.md](fast-start.md).
 

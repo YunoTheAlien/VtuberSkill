@@ -2,7 +2,7 @@
 
 One row for each common kind of part: layered hair, animal ears, tail, hood, jacket, pleated skirt, boots. Only the way a part is described is given, no drawing: `[x, y]`, `y0` and `#rrggbb` stand for
 places and colours that have to be read from your own picture, numbers without a name are settings that worked. Look a part up here before inventing a new way to describe it. What the
-keys mean stands in the headers of `scripts/vt/config.py` and `scripts/vt/cut.py`. A small complete character that runs as it is: `assets/example/oc.json`.
+keys mean stands in the headers of `scripts/vt/config.py` and `scripts/vt/cut.py`.
 
 `X.*` is written for the viewer's left half and mirrored for the right one; `"r": {...}` replaces single keys there.
 
